@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataBase</title>
+</head>
+<body>
+    <form onsubmit="signup(); return false">
+        <label for="name">First Name</label>
+        <input type="text" name="name" id="firstName">
+        <label for="lastname">Last Name</label>
+        <input type="text" name="lastname" id="lastName">
+        <label for="Email">Email</label>
+        <input type="text" name="Email" id="email">
+        <label for="Password">Password</label>
+        <input type="password" name="Password" id="password">
+        <label for="repeatpass">Repeat Password</label>
+        <input type="password" name="repeatpass" id="repeatPassword">
+        <button type="submit">Submit</button>
+    </form>
+    <p id="message"></p>
+
+    <br>
+    <br>
+
+    <button onclick="getAllUser()">Get All User</button>
+
+    <p id="allUser"></p>
+
+
+
+    <script>
+
+
+        function getAllUser() {
+
+            axios.get('http://localhost:3000/users')
+                .then(function (response) {
+                    console.log(response.data);
+
+                    response.data.map((eachUser) => {
+                        document.querySelector("#allUser").innerHTML +=
+                            `${eachUser.firstName} ${eachUser.lastName} - ${eachUser.email} <br>`
+                    })
+
+                })
+                .catch(function (error) {
+                    console.log(error.response.data);
+                    document.querySelector("#message").innerHTML = error.response.data.message;
+                });
+        }
+        getAllUser();
+
+
+
+        function signup() {
+
+            var firstName = document.getElementById('firstName').value;
+            var lastName = document.getElementById('lastName').value;
+            var email = document.getElementById('email').value;
+            var password = document.getElementById('password').value;
+            var repeatPassword = document.getElementById('repeatPassword').value;
+
+            if (password !== repeatPassword) {
+                document.querySelector("#message").innerHTML = 'Passwords do not match, please try again';
+                return;
+            }
+
+            axios.post('http://localhost:3000/signup', {
+
+                firstName,
+                lastName,
+                email,
+                password,
+
+            })
+                .then(function (response) {
+                    console.log(response.data);
+                    document.querySelector("#message").innerHTML = response.data.message;
+                })
+                .catch(function (error) {
+                    console.log(error.response.data);
+                    document.querySelector("#message").innerHTML = error.response.data.message;
+                });
+        }
+
+
+
+    </script>
+</body>
+</html>
